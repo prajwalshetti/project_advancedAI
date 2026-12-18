@@ -1,7 +1,8 @@
 import os
 from openai import OpenAI
 from dotenv import load_dotenv
-
+from tools import TOOLS, m1
+import json
 messages=[]
 messages.append({"role": "system", "content": "Act like a very humble agent and respond to users question concisely and politely. If you don't know the answer, say 'I'm sorry, I don't know the answer to that question.' Do not make up answers."})
 
@@ -23,10 +24,33 @@ while True:
 
     response = client.chat.completions.create(
         model=os.getenv("MODEL"),
-        messages=messages
+        messages=messages,
+        tools=TOOLS
     )
+
+    message=response.choices[0].message
+
+    messages.append(message)
+
+    if response.choices[0].message.tool_calls:
+
+        for tool_call in response.choices[0].message.tool_calls:
+            tool_name = tool_call.function.name
+            tool_function = m1.get(tool_name)
+            tool_args=json.loads(tool_call.function.arguments or "{}")
+            result=tool_function(**tool_args) if tool_function else None
+
+            messages.append({
+                "role": "tool",
+                "tool_call_id": tool_call.id,
+                "content": str(result) if result is not None else f"Tool '{tool_name}' not found."
+            })
+        response = client.chat.completions.create(
+            model=os.getenv("MODEL"),
+            messages=messages,
+            tools=TOOLS
+        ) 
 
     messages.append({"role": "assistant", "content": response.choices[0].message.content})
 
     print(f"AI:{response.choices[0].message.content}")
-

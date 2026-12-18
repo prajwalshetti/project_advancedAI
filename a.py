@@ -1,9 +1,9 @@
 import os
-
 from openai import OpenAI
 from dotenv import load_dotenv
 
 messages=[]
+messages.append({"role": "system", "content": "Act like a very humble agent and respond to users question concisely and politely. If you don't know the answer, say 'I'm sorry, I don't know the answer to that question.' Do not make up answers."})
 
 load_dotenv()  # Load environment variables from .env file
 

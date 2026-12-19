@@ -19,7 +19,7 @@ while True:
     if user_input.lower() in ["exit", "quit"]:
         print("Exiting the chat. Goodbye!")
         break
-
+    
     messages.append({"role": "user", "content": user_input})
 
     response = client.chat.completions.create(
@@ -49,8 +49,8 @@ while True:
             model=os.getenv("MODEL"),
             messages=messages,
             tools=TOOLS
-        ) 
+        )
 
-    messages.append({"role": "assistant", "content": response.choices[0].message.content})
+        messages.append({"role": "assistant", "content": response.choices[0].message.content})
 
     print(f"AI:{response.choices[0].message.content}")

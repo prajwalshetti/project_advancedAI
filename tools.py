@@ -10,7 +10,8 @@ def getWeather(city):
     response = requests.get(url,timeout=10)
     return response.text
 
-
+def getCurrentCity():
+    return "Bengaluru"
 
 TOOLS=[{
     "type":"function",
@@ -40,6 +41,17 @@ TOOLS=[{
         }
     }
 }
+,{
+    "type":"function",
+    "function":{
+        "name": "getCurrentCity",
+        "description": "Get the current city",
+        "parameters": {
+            "type": "object",
+            "properties": {}
+        }
+    }
+}
 ]
 
-m1={"getTime": getTime, "getWeather": getWeather}
+m1={"getTime": getTime, "getWeather": getWeather, "getCurrentCity": getCurrentCity}
